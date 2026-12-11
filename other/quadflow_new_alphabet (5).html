@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1219">
+<meta name="description" content="100 русско-сербских слов, написанных шрифтом QUADFLOW: листайте по одному слову нажатием или свайпом.">
+<title>QUADFLOW · 100 слов</title>
+<style>
+:root { --bg:#0b1219; --fg:#f3f8f6; --muted:#8ea7ad; --stroke:#d8f9f2; --green:#a9efb5; --green2:#3dceaa; --card:#15232c; --border:#30434c; color-scheme:dark; }
+*{box-sizing:border-box} html{min-height:100%;scroll-behavior:smooth} body{margin:0;min-height:100vh;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Arial,sans-serif;color:var(--fg);background:radial-gradient(ellipse 80% 50% at 50% 0%,#1a3536 0%,#0b1219 70%);}
+[hidden]{display:none!important}button,input{font:inherit}button{cursor:pointer} button:focus-visible,summary:focus-visible,.word-stage:focus-visible,input:focus-visible{outline:3px solid var(--green);outline-offset:3px}
+.layout{width:min(1060px,100%);margin:0 auto;padding:clamp(12px,2.7vw,28px) clamp(12px,2.7vw,30px) 70px}
+.top{display:flex;align-items:center;gap:12px;margin-bottom:20px}.brandmark{width:42px;height:42px;flex:0 0 auto;border:1px solid #37574e;border-radius:13px;background:#163630;display:grid;place-items:center}.brandmark svg{width:32px;height:32px}.top-title{font-size:14px;letter-spacing:.17em;font-weight:900}.top-sub{font-size:12px;color:var(--muted);margin-top:2px}.top-extra{margin-left:auto;color:#9fbbaf;font-size:12px;letter-spacing:.08em}
+.hero-title{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:12px}.hero-title h1{font-size:clamp(27px,3.5vw,42px);margin:0;line-height:1.05;letter-spacing:-.045em}.hero-title .aside{font-size:13px;color:var(--muted)}
+.viewer{position:relative;background:linear-gradient(157deg,#192a32,#101b23 68%);border:1px solid #37515a;box-shadow:0 28px 75px #0005,inset 0 1px 0 #ffffff0a;border-radius:24px;padding:clamp(14px,3vw,26px);overflow:hidden}
+.viewer:before{content:"";pointer-events:none;position:absolute;left:-50px;top:-100px;width:260px;height:260px;border-radius:50%;background:radial-gradient(circle,#85ffc311,transparent 70%)}
+.viewer-top{display:flex;gap:14px;align-items:center;justify-content:space-between;position:relative}.counter{display:flex;align-items:baseline;gap:6px;font-weight:800;font-variant-numeric:tabular-nums}.counter-now{font-size:29px;color:var(--green);line-height:1}.counter-total{font-size:15px;color:var(--muted)}.category{font-size:12px;border:1px solid #3f6260;border-radius:999px;padding:7px 12px;color:#bde6d3;background:#1c3438;text-align:right}
+.bar{height:3px;border-radius:10px;background:#2c3e44;margin:15px 0 7px;overflow:hidden}.bar-fill{width:1%;height:100%;background:linear-gradient(90deg,var(--green2),var(--green));transition:width .26s ease;border-radius:10px}
+.word-stage{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:clamp(240px,43vh,410px);width:100%;padding:22px 0 16px;cursor:pointer;border-radius:14px;user-select:none;touch-action:pan-y;-webkit-tap-highlight-color:transparent}
+.word-stage:hover .tap-icon{transform:translateX(3px);opacity:1}.tap-icon{position:absolute;right:8px;top:50%;color:#97b3ad;font-size:16px;opacity:.45;transition:transform .18s,opacity .18s}
+.glyph-word{display:flex;align-items:center;justify-content:center;gap:0;max-width:100%;min-height:115px;overflow:visible;color:var(--stroke)}.glyph-word .glyph{width:var(--unit,64px);height:var(--unit,64px);flex:0 0 auto}
+.glyph{display:block;overflow:visible}.glyph .ink{fill:none;stroke:currentColor;stroke-width:8.5;stroke-linecap:round;stroke-linejoin:round}.glyph .grid{stroke:#608084;stroke-dasharray:4 4;stroke-width:1.5;fill:none;opacity:.75}.glyph .node{fill:#233841;stroke:#638488;stroke-width:1.3}.glyph .id{font-size:10px;fill:#9cb3b8;text-anchor:middle}.glyph .start{fill:var(--green)}.glyph .finish{fill:#7ecbd1}
+.word-stage:not(.with-guides) .glyph-word .grid,.word-stage:not(.with-guides) .glyph-word .node,.word-stage:not(.with-guides) .glyph-word .id,.word-stage:not(.with-guides) .glyph-word .start,.word-stage:not(.with-guides) .glyph-word .finish{display:none}
+.word-reading{text-align:center;min-height:38px;margin-top:14px;font-weight:700;color:#e6eae5;font-size:clamp(19px,3vw,27px);letter-spacing:.025em;text-wrap:balance;transition:opacity .16s}.word-reading.hidden{opacity:0}.word-stage .instruction{color:#79989b;font-size:12px;margin-top:8px;text-align:center}
+.controls{display:grid;grid-template-columns:1fr 1fr;gap:10px;position:relative}.nav{border-radius:15px;padding:14px 12px;background:#23353e;color:#d7ebe4;border:1px solid #3c5359;font-size:15px;font-weight:700;min-height:54px}.nav.next{background:var(--green);border-color:var(--green);color:#103629}.nav:hover{filter:brightness(1.06)}.nav:active{transform:scale(.99)}
+.mini-toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:13px 0 0}.mini-button{font-size:12px;letter-spacing:.005em;min-height:34px;padding:7px 10px;border-radius:9px;border:1px solid #344b50;background:#152329;color:#b2cbc9}.mini-button:hover,.mini-button.active{color:#c5ffdf;border-color:#568a75}.mini-hint{font-size:11px;color:#799399;margin:0}
+.fold{margin-top:15px;border:1px solid #2b434a;border-radius:15px;overflow:hidden;background:#131f26}.fold summary{list-style:none;cursor:pointer;padding:14px 16px;color:#d5e6e2;font-size:14px;font-weight:700;display:flex;align-items:center;justify-content:space-between}.fold summary::-webkit-details-marker{display:none}.fold summary:after{content:'+';font-size:21px;line-height:1;color:#98b9aa}.fold[open] summary:after{content:'−'}.fold[open] summary{border-bottom:1px solid #2b434a}
+.fold-inner{padding:12px}.search{display:block;width:100%;padding:12px;background:#09171c;color:#eef9f5;border:1px solid #42615a;border-radius:10px;outline:none;font-size:14px;margin-bottom:12px}.word-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(115px,1fr));gap:7px;max-height:300px;overflow:auto;padding:2px}.jump{background:#1b2b32;border:1px solid #324950;border-radius:9px;color:#d6e6e4;text-align:left;padding:9px 10px;font-size:13px;display:flex;gap:6px;align-items:baseline;min-height:40px}.jump span{font-size:10px;color:#80a5a0}.jump.selected{border-color:var(--green);background:#284638;color:#dfffed}
+.legend{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 16px}.legend span{border:1px solid #31464d;border-radius:999px;padding:6px 9px;font-size:12px;color:#aac1c3}.legend b{color:#b7f0be}
+.alpha-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(125px,1fr));gap:9px}.alpha-card{border:1px solid #354c51;border-radius:12px;padding:12px 8px;text-align:center;background:#1a2a30}.alpha-letter{font-size:19px;font-weight:800;color:var(--green)}.alpha-card .glyph{width:80px;height:80px;margin:5px auto;color:var(--stroke)}.alpha-card .code{font:700 12px/1.5 ui-monospace,monospace;color:#a8d3cd;letter-spacing:.08em}.alpha-card .extras{font-size:10px;color:#8cacb2;line-height:1.5;margin-top:4px;overflow-wrap:anywhere}.small-note{margin:10px 0 0;font-size:12px;line-height:1.5;color:#8da6a6}
+.footer{font-size:12px;line-height:1.55;color:#7f9a9b;margin-top:17px;text-align:center}
+@media(min-width:1100px){.word-stage{min-height:405px}}
+@media(max-width:600px){.layout{padding:12px 10px 48px}.top{margin-bottom:15px}.brandmark{width:36px;height:36px}.top-title{font-size:12px}.top-extra{display:none}.hero-title{margin-bottom:10px}.hero-title h1{font-size:29px}.hero-title .aside{font-size:12px}.viewer{padding:16px 13px 14px;border-radius:20px}.word-stage{min-height:min(43vh,345px);padding:18px 0 12px}.glyph-word{min-height:100px}.nav{min-height:58px}.category{padding:6px 8px;font-size:11px}.counter-now{font-size:25px}.mini-toolbar{justify-content:center}.mini-hint{flex-basis:100%;text-align:center}.footer{font-size:11px}}
+@media(max-height:740px) and (max-width:600px){.word-stage{min-height:210px}.layout{padding-top:9px}.hero-title h1{font-size:25px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+@media print{body{background:white;color:black}.viewer{box-shadow:none;background:#fff;color:#111;border:1px solid #aaa}.top,.hero-title,.controls,.mini-toolbar,.fold,.footer{display:none!important}.glyph-word{color:#111}.word-reading{color:#111}.category{color:#444}.bar{display:none}}
+</style>
+</head>
+<body>
+<main class="layout">
+  <header class="top">
+    <div class="brandmark" aria-hidden="true"><svg viewBox="0 0 40 40"><path d="M8 8H32V32H8Z" stroke="#a9efb5" stroke-width="2" fill="none" opacity=".6"/><path d="M8 32L32 8L8 8L32 32" stroke="#e3fcf5" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+    <div><div class="top-title">QUADFLOW</div><div class="top-sub">Экспериментальный русский шрифт · 2×2</div></div>
+    <div class="top-extra">RU × SR · 100 СЛОВ</div>
+  </header>
+  <div class="hero-title"><h1>100 слов. Один экран.</h1><span class="aside">Листай и смотри, как они выглядят новым шрифтом.</span></div>
+  <section class="viewer" aria-label="Карточка слова">
+    <div class="viewer-top">
+      <div class="counter"><span class="counter-now" id="position">01</span><span class="counter-total">/ 100</span></div>
+      <div class="category" id="category">Базовые слова</div>
+    </div>
+    <div class="bar" aria-hidden="true"><div class="bar-fill" id="progress"></div></div>
+    <div class="word-stage" id="stage" role="button" tabindex="0" aria-label="Следующее слово. Нажмите или проведите влево">
+      <div class="glyph-word" id="glyphWord" aria-hidden="true"></div>
+      <div class="word-reading" id="reading" aria-live="polite">мама</div>
+      <div class="instruction">Нажми на слово или проведи влево →</div>
+      <div class="tap-icon" aria-hidden="true">❯</div>
+    </div>
+    <nav class="controls" aria-label="Переключение слов">
+      <button class="nav" id="prev" type="button">← Назад</button>
+      <button class="nav next" id="next" type="button">Следующее →</button>
+    </nav>
+  </section>
+  <div class="mini-toolbar" aria-label="Настройки просмотра">
+    <button id="toggleReading" class="mini-button" type="button" aria-pressed="false">Скрыть подпись</button>
+    <button id="toggleGuides" class="mini-button" type="button" aria-pressed="false">Показать точки 1–4</button>
+    <p class="mini-hint">Работают свайпы и клавиши ← →</p>
+  </div>
+  <details class="fold" id="wordListDetails">
+    <summary>Все 100 слов — перейти к любому</summary>
+    <div class="fold-inner"><input class="search" id="searchWord" type="search" placeholder="Найти слово…" aria-label="Поиск по списку слов"><div class="word-list" id="wordList"></div></div>
+  </details>
+  <details class="fold" id="alphabetDetails">
+    <summary>Справочник: 33 буквы и их маршруты</summary>
+    <div class="fold-inner">
+      <div class="legend"><span><b>1</b> ↖ верхний левый</span><span><b>2</b> ↗ верхний правый</span><span><b>3</b> ↙ нижний левый</span><span><b>4</b> ↘ нижний правый</span></div>
+      <div class="alpha-grid" id="alphabet"></div>
+      <p class="small-note">Для К, М, Н, Р, Я предусмотрены короткие маршруты и обратные направления, включая обратную запись основных кодов. В словах используется основной вариант каждой буквы.</p>
+    </div>
+  </details>
+  <div class="footer">Все 100 примеров имеют одинаковое написание русской и сербской кириллицей и совпадающее основное значение. Произношение и ударение могут различаться. Этот файл работает без интернета.</div>
+</main>
+<script>
+const CODES={"А":"3423","Б":"14312","В":"21341","Г":"213","Д":"234","Е":"412","Ё":"4121","Ж":"1432","З":"1234","И":"1324","Й":"13241","К":"13234","Л":"324","М":"1314","Н":"13142","О":"21342","П":"3124","Р":"1312","С":"2134","Т":"421","У":"142","Ф":"41324","Х":"3214","Ц":"13424","Ч":"1241","Ш":"31342","Щ":"42431","Ъ":"13431","Ы":"13434","Ь":"1343","Э":"123","Ю":"31421","Я":"42123"};
+const SHORTS={"К":["1323","132"],"М":["314"],"Н":["3142"],"Р":["3121"],"Я":["12324","12423"]};
+const WORDS=[{"word":"мама","group":"Базовые слова"},{"word":"брат","group":"Базовые слова"},{"word":"сестра","group":"Базовые слова"},{"word":"вода","group":"Базовые слова"},{"word":"хлеб","group":"Базовые слова"},{"word":"дом","group":"Базовые слова"},{"word":"рука","group":"Базовые слова"},{"word":"нога","group":"Базовые слова"},{"word":"нос","group":"Базовые слова"},{"word":"зима","group":"Базовые слова"},{"word":"небо","group":"Базовые слова"},{"word":"море","group":"Базовые слова"},{"word":"река","group":"Базовые слова"},{"word":"север","group":"Базовые слова"},{"word":"запад","group":"Базовые слова"},{"word":"место","group":"Базовые слова"},{"word":"парк","group":"Базовые слова"},{"word":"школа","group":"Базовые слова"},{"word":"сок","group":"Базовые слова"},{"word":"вино","group":"Базовые слова"},{"word":"пиво","group":"Природа и повседневность"},{"word":"масло","group":"Природа и повседневность"},{"word":"нож","group":"Природа и повседневность"},{"word":"круг","group":"Природа и повседневность"},{"word":"сила","group":"Природа и повседневность"},{"word":"тишина","group":"Природа и повседневность"},{"word":"банан","group":"Природа и повседневность"},{"word":"лимон","group":"Природа и повседневность"},{"word":"ананас","group":"Природа и повседневность"},{"word":"киви","group":"Природа и повседневность"},{"word":"манго","group":"Природа и повседневность"},{"word":"кокос","group":"Природа и повседневность"},{"word":"какао","group":"Природа и повседневность"},{"word":"панда","group":"Природа и повседневность"},{"word":"сова","group":"Природа и повседневность"},{"word":"липа","group":"Природа и повседневность"},{"word":"рано","group":"Природа и повседневность"},{"word":"тихо","group":"Природа и повседневность"},{"word":"весело","group":"Природа и повседневность"},{"word":"далеко","group":"Природа и повседневность"},{"word":"телефон","group":"Культура и искусство"},{"word":"радио","group":"Культура и искусство"},{"word":"фото","group":"Культура и искусство"},{"word":"спорт","group":"Культура и искусство"},{"word":"опера","group":"Культура и искусство"},{"word":"драма","group":"Культура и искусство"},{"word":"сцена","group":"Культура и искусство"},{"word":"балет","group":"Культура и искусство"},{"word":"роман","group":"Культура и искусство"},{"word":"стих","group":"Культура и искусство"},{"word":"проза","group":"Культура и искусство"},{"word":"архив","group":"Культура и искусство"},{"word":"каталог","group":"Культура и искусство"},{"word":"редактор","group":"Культура и искусство"},{"word":"маска","group":"Культура и искусство"},{"word":"цирк","group":"Культура и искусство"},{"word":"легенда","group":"Культура и искусство"},{"word":"пауза","group":"Культура и искусство"},{"word":"тон","group":"Культура и искусство"},{"word":"концерт","group":"Культура и искусство"},{"word":"интернет","group":"Техника и медиа"},{"word":"монитор","group":"Техника и медиа"},{"word":"робот","group":"Техника и медиа"},{"word":"мотор","group":"Техника и медиа"},{"word":"трактор","group":"Техника и медиа"},{"word":"радар","group":"Техника и медиа"},{"word":"диск","group":"Техника и медиа"},{"word":"сервер","group":"Техника и медиа"},{"word":"модем","group":"Техника и медиа"},{"word":"видео","group":"Техника и медиа"},{"word":"аудио","group":"Техника и медиа"},{"word":"код","group":"Техника и медиа"},{"word":"тест","group":"Техника и медиа"},{"word":"текст","group":"Техника и медиа"},{"word":"формат","group":"Техника и медиа"},{"word":"форма","group":"Техника и медиа"},{"word":"план","group":"Техника и медиа"},{"word":"пакет","group":"Техника и медиа"},{"word":"канал","group":"Техника и медиа"},{"word":"сигнал","group":"Техника и медиа"},{"word":"наука","group":"Наука и понятия"},{"word":"физика","group":"Наука и понятия"},{"word":"математика","group":"Наука и понятия"},{"word":"логика","group":"Наука и понятия"},{"word":"факт","group":"Наука и понятия"},{"word":"система","group":"Наука и понятия"},{"word":"доктор","group":"Наука и понятия"},{"word":"метод","group":"Наука и понятия"},{"word":"пример","group":"Наука и понятия"},{"word":"тема","group":"Наука и понятия"},{"word":"символ","group":"Наука и понятия"},{"word":"знак","group":"Наука и понятия"},{"word":"норма","group":"Наука и понятия"},{"word":"принцип","group":"Наука и понятия"},{"word":"вакцина","group":"Наука и понятия"},{"word":"ресурс","group":"Наука и понятия"},{"word":"фактор","group":"Наука и понятия"},{"word":"термин","group":"Наука и понятия"},{"word":"институт","group":"Наука и понятия"},{"word":"документ","group":"Наука и понятия"}];
+const POINTS={'1':[24,24],'2':[96,24],'3':[24,96],'4':[96,96]};
+const NS='http://www.w3.org/2000/svg';
+const $=id=>document.getElementById(id);
+const reverse=seq=>Array.from(seq).reverse().join('');
+function svgTag(tag,attrs={}){const e=document.createElementNS(NS,tag);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,String(v));return e;}
+function glyph(letter, showGuide=false){
+ const upper=letter.toUpperCase();
+ const code=CODES[upper];if(!code)return null;
+ const svg=svgTag('svg',{viewBox:'0 0 120 120',class:'glyph',role:'img','aria-label':`${upper}: ${code}`});
+ svg.appendChild(svgTag('path',{d:'M24 24 H96 V96 H24 Z',class:'grid'}));
+ for(const [id,[x,y]] of Object.entries(POINTS)){
+   svg.appendChild(svgTag('circle',{cx:x,cy:y,r:5,class:'node'}));
+   const label=svgTag('text',{x,y:y<50?13:113,class:'id'});label.textContent=id;svg.appendChild(label);
+ }
+ const start=POINTS[code[0]];
+ let finish=POINTS[code.at(-1)];
+ if(upper==='Р'){
+   const topLeft=POINTS['1'], topRight=POINTS['2'], bottomLeft=POINTS['3'];
+   const returnLift=Math.tan(4*Math.PI/180)*(topRight[0]-topLeft[0]);
+   finish=[topLeft[0], topLeft[1]-returnLift];
+   const pathD=`M ${topLeft[0]} ${topLeft[1]} L ${bottomLeft[0]} ${bottomLeft[1]} L ${topLeft[0]} ${topLeft[1]} L ${topRight[0]} ${topRight[1]} L ${finish[0]} ${finish[1].toFixed(2)}`;
+   svg.appendChild(svgTag('path',{d:pathD,class:'ink'}));
+ }else{
+   const coords=Array.from(code,k=>POINTS[k].join(',')).join(' ');
+   svg.appendChild(svgTag('polyline',{points:coords,class:'ink'}));
+ }
+ svg.appendChild(svgTag('circle',{cx:start[0],cy:start[1],r:5,class:'start'}));
+ svg.appendChild(svgTag('circle',{cx:finish[0],cy:finish[1],r:3.8,class:'finish'}));
+ if(showGuide)svg.classList.add('guide-always');return svg;
+}
+let index=0,readingVisible=true,guidesVisible=false;
+try{const stored=parseInt(localStorage.getItem('quadflow_100_index')||'0',10);if(Number.isInteger(stored)&&stored>=0&&stored<WORDS.length)index=stored;}catch(_){}
+function setIndex(n){index=(n+WORDS.length)%WORDS.length;paint();}
+function paint(){
+ const item=WORDS[index];$('position').textContent=String(index+1).padStart(2,'0');$('category').textContent=item.group;
+ $('progress').style.width=(((index+1)/WORDS.length)*100)+'%';
+ $('reading').textContent=item.word;$('reading').classList.toggle('hidden',!readingVisible);
+ const output=$('glyphWord');output.replaceChildren();
+ for(const ch of item.word){const g=glyph(ch);if(g)output.append(g);}
+ // The word stays on a single line even on a narrow mobile display.
+ const available=Math.max(220,$('stage').clientWidth-36);
+ const glyphWidth=Math.min(114,Math.max(20,Math.floor(available / item.word.length)));
+ output.style.setProperty('--unit',glyphWidth+'px');
+ $('stage').classList.toggle('with-guides',guidesVisible);
+ $('stage').setAttribute('aria-label',`Слово ${index+1} из ${WORDS.length}: ${item.word}. Нажмите для следующего слова`);
+ try{localStorage.setItem('quadflow_100_index',String(index));}catch(_){}
+ document.querySelectorAll('#wordList .jump.selected').forEach(btn=>btn.classList.remove('selected'));
+ const current=document.querySelector(`#wordList .jump[data-index="${index}"]`);if(current)current.classList.add('selected');
+}
+$('prev').addEventListener('click',()=>setIndex(index-1));
+$('next').addEventListener('click',()=>setIndex(index+1));
+let touchStart=null,suppressClick=false;
+$('stage').addEventListener('touchstart',e=>{const p=e.touches[0];touchStart={x:p.clientX,y:p.clientY};},{passive:true});
+$('stage').addEventListener('touchend',e=>{
+ if(!touchStart)return;const p=e.changedTouches[0];const dx=p.clientX-touchStart.x,dy=p.clientY-touchStart.y;touchStart=null;
+ if(Math.abs(dx)>42 && Math.abs(dx)>Math.abs(dy)*1.1){suppressClick=true;setIndex(index+(dx<0?1:-1));setTimeout(()=>{suppressClick=false},100);}
+},{passive:true});
+$('stage').addEventListener('click',()=>{if(suppressClick){suppressClick=false;return;}setIndex(index+1);});
+$('stage').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();setIndex(index+1);}});
+document.addEventListener('keydown',e=>{
+ const target=e.target;if(target?.tagName==='INPUT'||target?.tagName==='TEXTAREA'||target?.isContentEditable)return;
+ if(e.key==='ArrowRight'){e.preventDefault();setIndex(index+1);}
+ else if(e.key==='ArrowLeft'){e.preventDefault();setIndex(index-1);}
+});
+$('toggleReading').addEventListener('click',()=>{readingVisible=!readingVisible;$('toggleReading').textContent=readingVisible?'Скрыть подпись':'Показать подпись';$('toggleReading').classList.toggle('active',!readingVisible);$('toggleReading').setAttribute('aria-pressed',String(!readingVisible));paint();});
+$('toggleGuides').addEventListener('click',()=>{guidesVisible=!guidesVisible;$('toggleGuides').textContent=guidesVisible?'Скрыть точки 1–4':'Показать точки 1–4';$('toggleGuides').classList.toggle('active',guidesVisible);$('toggleGuides').setAttribute('aria-pressed',String(guidesVisible));paint();});
+let wordListReady=false;
+function fillWordList(){if(wordListReady)return;wordListReady=true;const frag=document.createDocumentFragment();WORDS.forEach((item,i)=>{
+ const b=document.createElement('button');b.type='button';b.className='jump';b.dataset.index=String(i);
+ const no=document.createElement('span');no.textContent=String(i+1).padStart(2,'0');b.append(no,document.createTextNode(item.word));
+ b.addEventListener('click',()=>{setIndex(i);$('wordListDetails').open=false;window.scrollTo({top:0,behavior:'smooth'});});frag.append(b);
+});$('wordList').append(frag);filterWords();paint();}
+$('wordListDetails').addEventListener('toggle',()=>{if($('wordListDetails').open)fillWordList();});
+function filterWords(){const query=$('searchWord').value.trim().toLowerCase();document.querySelectorAll('#wordList .jump').forEach(btn=>{btn.hidden=!WORDS[Number(btn.dataset.index)].word.includes(query);});}
+$('searchWord').addEventListener('input',filterWords);
+$('alphabetDetails').addEventListener('toggle',()=>{if(!$('alphabetDetails').open||$('alphabet').children.length)return;const frag=document.createDocumentFragment();
+ for(const [letter,code] of Object.entries(CODES)){
+ const card=document.createElement('div');card.className='alpha-card';
+ const name=document.createElement('div');name.className='alpha-letter';name.textContent=letter;
+ const g=glyph(letter,true);g.querySelectorAll('.grid,.node,.id,.start,.finish').forEach(el=>el.style.display='');
+ const c=document.createElement('div');c.className='code';c.textContent=code;
+ card.append(name,g,c);
+ if(SHORTS[letter]){const variants=[code,...SHORTS[letter]];const ex=document.createElement('div');ex.className='extras';ex.textContent=`короткие: ${SHORTS[letter].join(', ')} · обратные: ${variants.map(reverse).join(', ')}`;card.append(ex);}
+ frag.append(card);
+ }$('alphabet').append(frag);
+});
+new ResizeObserver(()=>paint()).observe($('stage'));
+paint();
+</script>
+</body>
+</html>
